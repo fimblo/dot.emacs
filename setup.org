@@ -1800,7 +1800,8 @@ This makes life a smidgeon simpler.
 
 ** Javascript-mode
 
-See [[#tide-mode-for-javascript][Tide-mode for Javascript]] or [[#tide-mode-for-jsx][Tide-mode for JSX]] for more configuration stuff.
+See [[#tide-mode-for-javascript][Tide-mode for Javascript]] or [[#tide-mode-for-jsx][Tide-mode for JSX]] for more
+configuration stuff.
 
 #+begin_src emacs-lisp
   (add-hook 'js-mode-hook 'js2-minor-mode)
@@ -2069,12 +2070,12 @@ myself wanting to jot something down in some trash buffer.
 #+END_SRC
 
 Until lately, my emacs configuration was in
-=~/.emacs-stuff/dot.emacs.el= which I symlinked to from
-=~/.emacs.el=. Up until then (1992-2018), this function pointed at
-this file, which was opened upon invocation.  Since switching to
-[[https://justin.abrah.ms/emacs/literate_programming.html][literal]] emacs configuration using =org-babel=, I've modified it a
-bit so that it opens =~/.emacs.d= and moves the pointer to
-=setup.org=, which I open most often.
+=~/.emacs-stuff/dot.emacs.el= which I symlinked to from =~/.emacs.el=.
+Up until then (1992-2018), this function pointed at this file, which
+was opened upon invocation. Since switching to [[https://justin.abrah.ms/emacs/literate_programming.html][literal]] emacs
+configuration using =org-babel=, I've modified it a bit so that it
+opens =~/.emacs.d= and moves the pointer to =setup.org=, which I open
+most often.
 
 The function name isn't really correct anymore since it actually
 doesn't open the file, but call me melodramatic - this name reminds
