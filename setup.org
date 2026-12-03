@@ -2520,6 +2520,36 @@ camelCase. I bound it to =M-S-c= over in [[#buffer-manipulation][Buffer manipula
       (me/lower-camelcase-region beg end)))
 #+end_src
 
+I often write my longer emails and chat messages in org-mode here in
+emacs, and when I'm happy with the text, I copy it over into
+slack/teams or email. Problem is, I find myself removing whitespace
+chars from the beginning of each line. Ooh, a problem to solve!
+
+=M-S-w= is a cousin of =M-w=: it copies the region with the common
+leading indentation removed, so text written in org-mode can be pasted
+without the padding. Relative indentation (nested bullets, code) is
+kept, and trailing whitespace is dropped. The original text is left
+untouched. Tadaa.
+
+#+begin_src emacs-lisp
+  (defun me/copy-region-dedented (beg end)
+    "Copy region to the kill ring with common leading indentation removed."
+    (interactive "r")
+    (let* ((col (save-excursion (goto-char beg) (current-column)))
+           (text (buffer-substring-no-properties beg end)))
+      (with-temp-buffer
+        ;; Pad the first line so it counts its real indentation
+        (insert (make-string col ?\s) text)
+        (untabify (point-min) (point-max))
+        (delete-trailing-whitespace)
+        (indent-rigidly (point-min) (point-max)
+                        (- (indent-rigidly--current-indentation
+                            (point-min) (point-max))))
+        (kill-new (buffer-string))))
+    (setq deactivate-mark t)
+    (message "Copied without indentation"))
+#+end_src
+
 Then the rest which I've written some time in the past.
 
 #+BEGIN_SRC emacs-lisp
@@ -3035,6 +3065,7 @@ Enlarge/shrink this window vertically or horizontally.
 
   (global-set-key (kbd "C-S-e")         'me/merge-lines)
   (global-set-key [(shift meta ?c)]     'me/camelcase-region)
+  (global-set-key [(shift meta ?w)]     'me/copy-region-dedented)
 
   ;; Move lines and regions up and down
   (global-set-key [(meta up)]           'me/move-line-up)
