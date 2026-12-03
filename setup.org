@@ -1757,6 +1757,47 @@ yet, it'll ask whether to create one at the very top of the file.
     (define-key org-mode-map (kbd "C-c C-x >") #'me/org-migrate-task))
 #+END_SRC
 
+*** Smarter C-a
+
+In org-mode, I want =C-a= to cycle between up to four stops on the
+current line:
+
+1. the text after the bullet or heading stars (and after any checkbox)
+2. inside the checkbox, just after the =[= (checkbox items only)
+3. the bullet itself (for headings, the first star)
+4. column 0
+
+This makes life a smidgeon simpler.
+
+#+BEGIN_SRC emacs-lisp
+  (defun me/org-beginning-of-line-stops ()
+    "Return the C-a stops on the current line, in cycling order."
+    (save-excursion
+      (let* ((bol (line-beginning-position))
+             box
+             (text (progn
+                     (beginning-of-line)
+                     (cond ((looking-at org-outline-regexp) (match-end 0))
+                           ((looking-at org-list-full-item-re)
+                            (goto-char (match-end 1))
+                            ;; Checkbox, including my custom [>] state
+                            (if (looking-at "\\[[X> -]\\][ \t]*")
+                                (progn (setq box (1+ (point))) (match-end 0))
+                              (point))))))
+             (bullet (progn (back-to-indentation) (point))))
+        (delete-dups (delq nil (list text box bullet bol))))))
+
+  (defun me/org-beginning-of-line-cycle ()
+    "Cycle point between text start, bullet and column 0."
+    (interactive "^")
+    (let* ((stops (me/org-beginning-of-line-stops))
+           (next (cadr (member (point) stops))))
+      (goto-char (or next (car stops)))))
+
+  (with-eval-after-load 'org
+    (define-key org-mode-map (kbd "C-a") #'me/org-beginning-of-line-cycle))
+#+END_SRC
+
 ** Javascript-mode
 
 See [[#tide-mode-for-javascript][Tide-mode for Javascript]] or [[#tide-mode-for-jsx][Tide-mode for JSX]] for more configuration stuff.
